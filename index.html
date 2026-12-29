@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гарри Поттер — Глава 1: Мальчик, который выжил</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel, Cormorant Garamond, Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        title: ['Cinzel', 'Cormorant Garamond', 'serif'],
+                        book: ['Lora', 'Georgia', 'serif'],
+                        ui: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        hogwarts: {
+                            gold: '#d4af37',
+                            goldLight: '#f3d87c',
+                            burgundy: '#4a0e17',
+                            burgundyLight: '#740001',
+                            emerald: '#0b3b24',
+                            parchment: '#f5ebd6',
+                            parchmentDark: '#e6d5b8',
+                            ink: '#2c1e16',
+                            night: '#0e0b16',
+                            nightCard: '#1a1426'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Плавные анимации и фоновые эффекты */
+        body {
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Темы */
+        body.theme-night {
+            background: radial-gradient(circle at 50% 0%, #241630 0%, #0e0b16 65%, #07050b 100%);
+            color: #f3e8d2;
+        }
+        body.theme-parchment {
+            background: radial-gradient(circle at 50% 0%, #fcf6e8 0%, #efe1c4 65%, #dfd0b0 100%);
+            color: #2c1e16;
+        }
+
+        /* Мерцающие звёздочки */
+        #stars-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            background: #f3d87c;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: 0;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 0.9; transform: scale(1.3); box-shadow: 0 0 8px #f3d87c; }
+        }
+
+        /* Стилизация страницы книги (пергамент) */
+        .parchment-page {
+            background: linear-gradient(135deg, #f8f1e0 0%, #efe2c4 100%);
+            color: #2c1e16;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 60px rgba(139, 101, 56, 0.22);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+        }
+        body.theme-night .parchment-page {
+            background: linear-gradient(135deg, #1d1626 0%, #140f1d 100%);
+            color: #eee2ca;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 50px rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
+        /* Кликабельные слова */
+        .word-token {
+            display: inline-block;
+            cursor: pointer;
+            border-radius: 4px;
+            padding: 0 2px;
+            margin: 0 -1px;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+        .word-token:hover {
+            background-color: rgba(212, 175, 55, 0.32);
+            transform: translateY(-1px);
+        }
+        .word-token.active-word {
+            background-color: #d4af37;
+            color: #1a120b !important;
+            font-weight: 600;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+        .word-token.known-word {
+            border-bottom: 1px dotted #d4af37;
+        }
+
+        /* Буквица (Drop cap) */
+        .drop-cap::first-letter {
+            font-family: 'Cinzel', serif;
+            font-size: 3.4rem;
+            float: left;
+            line-height: 0.85;
+            padding-right: 0.5rem;
+            padding-top: 0.25rem;
+            color: #d4af37;
+            font-weight: 700;
+        }
+
+        /* Магический скроллбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.8); }
+
+        /* Анимация появления вкладок и модалок */
+        .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .float-points {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            color: #f3d87c;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            animation: floatUp 1.4s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+        }
+    </style>
+</head>
+<body class="theme-night font-ui min-h-screen flex flex-col">
+
+    <!-- Фоновые звёзды -->
+    <div id="stars-container"></div>
+
+    <!-- Шапка сайта -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-[#120b18]/85 border-b border-hogwarts-gold/30 shadow-lg transition-colors duration-300" id="main-header">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Логотип -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('book')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-hogwarts-burgundyLight to-hogwarts-burgundy border border-hogwarts-gold flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6 text-hogwarts-goldLight" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-title text-base sm:text-lg font-bold tracking-wider text-hogwarts-goldLight leading-tight">
+                        Harry Potter Reader
+                    </h1>
+                    <p class="text-[11px] uppercase tracking-widest opacity-75 text-amber-100" id="header-subtitle">Глава 1 • The Boy Who Lived</p>
+                </div>
+            </div>
+
+            <!-- Навигация -->
+            <nav class="flex items-center gap-1 sm:gap-2 order-3 md:order-2 w-full md:w-auto justify-center bg-black/25 p-1 rounded-full border border-hogwarts-gold/25">
+                <button onclick="switchTab('book')" data-tab="book" class="nav-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-hogwarts-gold text-[#1b1109] shadow">
+                    <span>📖</span> <span>Книга</span>
+                </button>
+                <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-amber-100 hover:bg-white/10">
+                    <span>📜</span> <span>Задания</span>
+                </button>
+                <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-amber-100 hover:bg-white/10">
+                    <span>⚡</span> <span>Quiz</span>
+                </button>
+            </nav>
+
+            <!-- Правые инструменты: Очки, Словарь, Тема -->
+            <div class="flex items-center gap-2 order-2 md:order-3">
+                <!-- Очки факультета -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-hogwarts-emerald to-[#0d4d2f] border border-hogwarts-gold/50 text-xs sm:text-sm font-semibold text-hogwarts-goldLight shadow-inner" title="Очки факультета за задания, квиз и изучение слов">
+                    <span>🏆</span>
+                    <span id="house-points">0</span>
+                    <span class="hidden sm:inline opacity-80 font-normal">очков</span>
+                </div>
+
+                <!-- Мой словарь -->
+                <button onclick="openVocabModal()" class="relative p-2 rounded-full bg-white/10 hover:bg-hogwarts-gold/25 border border-hogwarts-gold/30 text-amber-100 transition-all" title="Мой словарь">
+                    <span class="text-sm">📚</span>
+                    <span id="vocab-count-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-hogwarts-burgundyLight text-white text-[10px] font-bold flex items-center justify-center border border-hogwarts-gold">0</span>
+                </button>
+
+                <!-- Переключатель темы -->
+                <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 rounded-full bg-white/10 hover:bg-hogwarts-gold/25 border border-hogwarts-gold/30 text-amber-100 transition-all" title="Переключить тему: Пергамент / Ночной Хогвартс">
+                    <span id="theme-icon">☀️</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ================= ВКЛАДКА 1: КНИГА ================= -->
+        <section id="tab-book" class="fade-in">
+            <!-- Верхняя панель главы -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-title text-2xl sm:text-3xl font-bold text-hogwarts-gold">Chapter One: The Boy Who Lived</h2>
+                    <p class="text-sm opacity-80 mt-1">Нажмите на <span class="underline decoration-hogwarts-gold decoration-dotted font-medium">любое слово</span> в тексте, чтобы увидеть перевод, послушать произношение и сохранить его в словарь.</p>
+                </div>
+                <!-- Выбор сцены -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="scene-select" onchange="goToScene(parseInt(this.value))" class="px-3 py-2 rounded-lg bg-black/30 border border-hogwarts-gold/40 text-sm text-amber-100 focus:outline-none focus:border-hogwarts-gold">
+                        <!-- Заполняется JS -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Прогресс-бар чтения -->
+            <div class="mb-6">
+                <div class="flex justify-between text-xs mb-1.5 opacity-80">
+                    <span id="scene-progress-label">Сцена 1 из 5</span>
+                    <span id="scene-progress-percent">20%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-black/30 border border-hogwarts-gold/25 overflow-hidden">
+                    <div id="scene-progress-bar" class="h-full bg-gradient-to-r from-hogwarts-burgundyLight via-hogwarts-gold to-hogwarts-goldLight transition-all duration-500" style="width: 20%;"></div>
+                </div>
+            </div>
+
+            <!-- Контейнер книги -->
+            <div class="parchment-page rounded-2xl p-6 sm:p-10 md:p-12 relative transition-all duration-300">
+                <!-- Декоративные уголки -->
+                <div class="flex items-center justify-between border-b border-hogwarts-gold/30 pb-4 mb-6">
+                    <span class="font-title text-xs sm:text-sm uppercase tracking-widest text-hogwarts-gold font-semibold" id="scene-badge">Сцена I</span>
+                    <h3 class="font-title text-lg sm:text-xl font-bold text-center" id="scene-title">Дурсли и странный вторник</h3>
+                    <span class="text-xs opacity-65 font-book italic" id="scene-pages">стр. 1–2</span>
+                </div>
+
+                <!-- Текст главы -->
+                <article id="book-text" class="font-book text-base sm:text-lg md:text-[1.15rem] leading-[1.85] space-y-5 select-text">
+                    <!-- Интерактивные слова рендерятся через JS -->
+                </article>
+
+                <!-- Навигация по сценам -->
+                <div class="flex items-center justify-between mt-10 pt-6 border-t border-hogwarts-gold/30 gap-3">
+                    <button id="prev-scene-btn" onclick="prevScene()" class="px-4 sm:px-6 py-2.5 rounded-xl bg-hogwarts-burgundy/80 hover:bg-hogwarts-burgundy text-amber-100 border border-hogwarts-gold/40 text-sm font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+                        <span>←</span> <span>Назад</span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-1.5" id="scene-dots"></div>
+                    <button id="next-scene-btn" onclick="nextScene()" class="px-4 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-hogwarts-gold to-[#b89228] hover:brightness-110 text-[#1c1208] font-semibold text-sm transition-all flex items-center gap-2 shadow-lg">
+                        <span>Вперёд</span> <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ВКЛАДКА 2: ЗАДАНИЯ ================= -->
+        <section id="tab-tasks" class="hidden fade-in space-y-8">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <h2 class="font-title text-2xl sm:text-3xl font-bold text-hogwarts-gold">Магические задания по главе</h2>
+                <p class="text-sm opacity-80 mt-2">Выполняйте задания, чтобы проверить понимание текста и заработать очки для своего факультета!</p>
+            </div>
+
+            <!-- Задание 1: Найди пару (Matching) -->
+            <div class="parchment-page rounded-2xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-hogwarts-gold/30">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-hogwarts-gold font-bold">Задание 1</span>
+                        <h3 class="font-title text-xl font-bold">Найди пару (Сопоставление слов)</h3>
+                    </div>
+                    <span id="matching-status" class="text-xs px-3 py-1 rounded-full bg-hogwarts-gold/20 border border-hogwarts-gold/40 font-semibold">0 / 6 пар</span>
+                </div>
+                <p class="text-sm opacity-80 mb-5">Сначала нажмите на английское слово слева, затем на его правильный русский перевод справа.</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8" id="matching-container">
+                    <div class="space-y-2.5" id="matching-en"></div>
+                    <div class="space-y-2.5" id="matching-ru"></div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button onclick="resetMatching()" class="text-xs px-3 py-1.5 rounded-lg border border-hogwarts-gold/40 hover:bg-hogwarts-gold/20 transition">Сбросить пары</button>
+                </div>
+            </div>
+
+            <!-- Задание 2: Правда или Ложь -->
+            <div class="parchment-page rounded-2xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-hogwarts-gold/30">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-hogwarts-gold font-bold">Задание 2</span>
+                        <h3 class="font-title text-xl font-bold">Правда или Ложь (True / False)</h3>
+                    </div>
+                    <span id="tf-status" class="text-xs px-3 py-1 rounded-full bg-hogwarts-gold/20 border border-hogwarts-gold/40 font-semibold">0 / 6 ответов</span>
+                </div>
+                <div class="space-y-4" id="tf-container"></div>
+            </div>
+
+            <!-- Задание 3: Заполни пропуски -->
+            <div class="parchment-page rounded-2xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-hogwarts-gold/30">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-hogwarts-gold font-bold">Задание 3</span>
+                        <h3 class="font-title text-xl font-bold">Заполни пропуски</h3>
+                    </div>
+                    <span id="fill-status" class="text-xs px-3 py-1 rounded-full bg-hogwarts-gold/20 border border-hogwarts-gold/40 font-semibold">Не проверено</span>
+                </div>
+                <div class="space-y-4 text-base font-book" id="fill-container"></div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button onclick="checkFillBlanks()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-hogwarts-gold to-[#b89228] text-[#1a120b] font-semibold text-sm shadow hover:brightness-110 transition">
+                        Проверить ответы
+                    </button>
+                    <button onclick="resetFillBlanks()" class="px-4 py-2.5 rounded-xl border border-hogwarts-gold/40 text-sm hover:bg-hogwarts-gold/15 transition">
+                        Сбросить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Задание 4: Хронология событий -->
+            <div class="parchment-page rounded-2xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-hogwarts-gold/30">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-hogwarts-gold font-bold">Задание 4</span>
+                        <h3 class="font-title text-xl font-bold">Хронология событий</h3>
+                    </div>
+                    <span id="order-status" class="text-xs px-3 py-1 rounded-full bg-hogwarts-gold/20 border border-hogwarts-gold/40 font-semibold">Расставьте по порядку</span>
+                </div>
+                <p class="text-sm opacity-80 mb-4">Используйте стрелки <strong>↑</strong> и <strong>↓</strong>, чтобы расположить события первой главы в правильном порядке.</p>
+                <div class="space-y-2.5" id="order-container"></div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button onclick="checkOrderEvents()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-hogwarts-emerald to-[#0d4d2f] text-amber-100 border border-hogwarts-gold/50 font-semibold text-sm shadow hover:brightness-110 transition">
+                        Проверить хронологию
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ВКЛАДКА 3: QUIZ ================= -->
+        <section id="tab-quiz" class="hidden fade-in">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-6">
+                    <h2 class="font-title text-2xl sm:text-3xl font-bold text-hogwarts-gold">Экзамен Хогвартса: Quiz по главе 1</h2>
+                    <p class="text-sm opacity-80 mt-1">12 вопросов по событиям главы «The Boy Who Lived». За каждый правильный ответ — <strong>+10 очков</strong>!</p>
+                </div>
+
+                <!-- Карточка квиза -->
+                <div class="parchment-page rounded-2xl p-6 sm:p-9" id="quiz-card">
+                    <!-- Шапка прогресса -->
+                    <div id="quiz-header" class="mb-6">
+                        <div class="flex justify-between items-center text-xs sm:text-sm font-semibold mb-2">
+                            <span id="quiz-q-counter">Вопрос 1 из 12</span>
+                            <span class="text-hogwarts-gold" id="quiz-score-counter">Счёт: 0 / 12</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-black/25 overflow-hidden border border-hogwarts-gold/30">
+                            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-hogwarts-burgundyLight via-hogwarts-gold to-hogwarts-goldLight transition-all duration-300" style="width: 8%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Тело вопроса -->
+                    <div id="quiz-body">
+                        <h3 id="quiz-question" class="font-title text-lg sm:text-xl font-bold mb-6 leading-relaxed"></h3>
+                        <div id="quiz-options" class="space-y-3"></div>
+                        <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-xl text-sm leading-relaxed border"></div>
+                        <div class="mt-6 flex justify-end">
+                            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-hogwarts-gold to-[#b89228] text-[#1a120b] font-semibold text-sm shadow-lg hover:brightness-110 transition">
+                                Следующий вопрос →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Итоговый экран -->
+                    <div id="quiz-result" class="hidden text-center py-6 space-y-5">
+                        <div class="text-5xl mb-2" id="quiz-result-icon">🏆</div>
+                        <h3 class="font-title text-2xl sm:text-3xl font-bold text-hogwarts-gold" id="quiz-result-rank">Знаток Хогвартса</h3>
+                        <p class="text-lg font-medium" id="quiz-result-score">Вы ответили правильно на 10 из 12 вопросов!</p>
+                        <p class="text-sm opacity-80 max-w-md mx-auto" id="quiz-result-desc"></p>
+                        <div class="pt-4">
+                            <button onclick="restartQuiz()" class="px-7 py-3 rounded-xl bg-gradient-to-r from-hogwarts-burgundyLight to-hogwarts-burgundy text-amber-100 border border-hogwarts-gold font-semibold shadow-lg hover:brightness-110 transition">
+                                Пройти заново
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подвал -->
+    <footer class="relative z-10 text-center py-5 text-xs opacity-65 border-t border-hogwarts-gold/20 mt-8">
+        <p class="font-title tracking-wider">«To Harry Potter — the boy who lived!»</p>
+        <p class="mt-1">Интерактивный читательский клуб • Создано для изучения английского по первой главе</p>
+    </footer>
+
+    <!-- ВСПЛЫВАЮЩИЙ СВИТОК-ПЕРЕВОДЧИК -->
+    <div id="word-tooltip" class="fixed z-50 hidden w-[300px] sm:w-[340px] max-w-[92vw] rounded-2xl bg-[#1c1424] text-[#f5ebd6] border-2 border-hogwarts-gold shadow-[0_15px_45px_rgba(0,0,0,0.7)] p-4 transition-all duration-200">
+        <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+                <h4 id="tt-word" class="font-title text-lg font-bold text-hogwarts-goldLight capitalize">Word</h4>
+                <span id="tt-source" class="text-[10px] uppercase tracking-wider opacity-60">Магический словарь</span>
+            </div>
+            <button onclick="closeTooltip()" class="text-amber-200/70 hover:text-white text-lg leading-none p-1">✕</button>
+        </div>
+        <p id="tt-translation" class="text-base font-medium py-2 border-y border-hogwarts-gold/25 min-h-[2.5rem] flex items-center">
+            Загрузка перевода...
+        </p>
+        <div class="flex items-center gap-2 mt-3">
+            <button onclick="speakCurrentWord()" class="flex-1 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-hogwarts-gold/30 text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                <span>🔊</span> <span>Озвучить</span>
+            </button>
+            <button id="tt-save-btn" onclick="saveCurrentWord()" class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-hogwarts-gold to-[#b89228] text-[#1a120b] text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-110 transition">
+                <span>⭐</span> <span>В словарь</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: МОЙ СЛОВАРЬ -->
+    <div id="vocab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-[#1a1322] text-[#f5ebd6] border-2 border-hogwarts-gold shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="p-4 sm:p-5 bg-hogwarts-burgundy/60 border-b border-hogwarts-gold/40 flex items-center justify-between">
+                <div>
+                    <h3 class="font-title text-xl font-bold text-hogwarts-goldLight">Мой словарь</h3>
+                    <p class="text-xs opacity-75">Сохранённые слова для повторения</p>
+                </div>
+                <button onclick="closeVocabModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+            </div>
+            <div id="vocab-list" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1">
+                <!-- Список слов -->
+            </div>
+            <div class="p-4 border-t border-hogwarts-gold/25 flex justify-between items-center bg-black/20">
+                <span class="text-xs opacity-70" id="vocab-total-label">Всего слов: 0</span>
+                <button onclick="closeVocabModal()" class="px-4 py-2 rounded-lg bg-hogwarts-gold text-[#1a120b] text-xs font-bold">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. ВСТРОЕННЫЙ БОГАТЫЙ СЛОВАРЬ (из Главы 1)
+        ========================================================= */
+        const DICTIONARY = {
+            "proud": "гордый",
+            "perfectly": "совершенно, идеально",
+            "normal": "нормальный, обычный",
+            "mysterious": "таинственный, загадочный",
+            "nonsense": "ерунда, чепуха",
+            "drill": "дрель, сверло",
+            "drills": "дрели, свёрла",
+            "director": "директор",
+            "firm": "фирма, компания",
+            "beefy": "здоровенный, упитанный",
+            "hardly": "едва, почти не",
+            "neck": "шея",
+            "although": "хотя",
+            "moustache": "усы",
+            "thin": "худой, тонкий",
+            "blonde": "светловолосая, блондинка",
+            "twice": "вдвое, дважды",
+            "useful": "полезный",
+            "craning": "вытягивая (шею)",
+            "garden": "сад",
+            "fences": "заборы",
+            "spying": "шпионя, подглядывая",
+            "neighbour": "сосед",
+            "neighbours": "соседи",
+            "secret": "секрет, тайна",
+            "greatest": "величайший, самый большой",
+            "fear": "страх",
+            "discover": "обнаружить, узнать",
+            "bear": "вынести, стерпеть",
+            "sister": "сестра",
+            "several": "несколько",
+            "pretended": "притворялась",
+            "pretend": "притворяться",
+            "husband": "муж",
+            "shuddered": "вздрогнули (от ужаса)",
+            "street": "улица",
+            "reason": "причина",
+            "dull": "унылый, скучный",
+            "grey": "серый",
+            "tuesday": "вторник",
+            "cloudy": "облачный",
+            "sky": "небо",
+            "suggest": "намекать, предполагать",
+            "country": "страна",
+            "hummed": "мурлыкал (напевал)",
+            "boring": "скучный",
+            "tie": "галстук",
+            "gossiped": "сплетничала",
+            "wrestled": "боролась, усаживала с трудом",
+            "screaming": "кричащий",
+            "noticed": "заметил",
+            "tawny": "рыжевато-коричневый",
+            "owl": "сова",
+            "owls": "совы",
+            "flutter": "пропорхнуть, взмахнуть крыльями",
+            "window": "окно",
+            "briefcase": "портфель",
+            "pecked": "клюнул (чмокнул в щёку)",
+            "cheek": "щека",
+            "tantrum": "истерика",
+            "throwing": "бросая",
+            "cereal": "хлопья (сухой завтрак)",
+            "walls": "стены",
+            "tyke": "шалун, проказник",
+            "chortled": "хмыкнул, самодовольно засмеялся",
+            "corner": "угол",
+            "peculiar": "странный, необычный",
+            "map": "карта",
+            "realise": "осознать, понять",
+            "jerked": "дёргнул, резко повернул",
+            "tabby": "полосатый (о коте/кошке)",
+            "sign": "знак, табличка",
+            "blinked": "моргнул",
+            "stared": "пристально смотрел",
+            "mirror": "зеркало",
+            "order": "заказ",
+            "edge": "край",
+            "traffic": "дорожное движение",
+            "jam": "пробка (на дороге)",
+            "strangely": "странно",
+            "dressed": "одетый",
+            "cloak": "мантия, плащ",
+            "cloaks": "мантии, плащи",
+            "fashion": "мода",
+            "drummed": "барабанил",
+            "fingers": "пальцы",
+            "steering": "рулевое",
+            "wheel": "колесо (руль)",
+            "huddle": "кучка, толпа (жмущихся друг к другу)",
+            "weirdos": "чудаки, странные люди",
+            "whispering": "шепчась",
+            "excitedly": "взволнованно, возбуждённо",
+            "enraged": "в ярости, разъярённый",
+            "emerald": "изумрудный",
+            "nerve": "наглость",
+            "stunt": "выходка, трюк",
+            "concentrate": "сосредоточиться",
+            "swooping": "пикирующие, пролетающие вниз",
+            "daylight": "дневной свет",
+            "gazed": "уставились",
+            "yelled": "кричал, орал",
+            "bun": "булочка (или пучок волос)",
+            "baker": "пекарь, булочная",
+            "uneasy": "неловко, тревожно",
+            "clutching": "сжимая в руках",
+            "doughnut": "пончик",
+            "stopped": "остановился",
+            "flooded": "охватил (затопил)",
+            "whisperers": "шептуны",
+            "dashed": "бросился, помчался",
+            "snapped": "резко сказал, огрызнулся",
+            "secretary": "секретарша",
+            "disturb": "беспокоить",
+            "seized": "схватил",
+            "dialling": "набирая (номер)",
+            "receiver": "телефонная трубка",
+            "stroked": "погладил",
+            "nephew": "племянник",
+            "upset": "расстроенный",
+            "grunted": "проворчал",
+            "stumbled": "споткнулся",
+            "violet": "фиолетовый",
+            "smile": "улыбка",
+            "squeaky": "писклявый",
+            "rejoice": "возрадуйтесь",
+            "celebrating": "празднуя",
+            "hugged": "обнял",
+            "stranger": "незнакомец",
+            "muggle": "маггл (не волшебник)",
+            "muggles": "магглы",
+            "rattled": "потрясён, выбит из колеи",
+            "imagination": "воображение",
+            "driveway": "подъездная дорожка",
+            "markings": "отметины, пятна",
+            "shoo": "брысь!",
+            "stern": "суровый, строгий",
+            "behaviour": "поведение",
+            "determined": "решил твёрдо",
+            "news": "новости",
+            "sightings": "наблюдения, случаи появления",
+            "sighting": "наблюдение",
+            "direction": "направление",
+            "sunrise": "рассвет",
+            "pattern": "режим, привычка",
+            "grin": "усмешка, широкая улыбка",
+            "weather": "погода",
+            "weatherman": "синоптик",
+            "viewers": "зрители",
+            "downpour": "ливень, поток",
+            "shooting": "падающие (звёзды)",
+            "stars": "звёзды",
+            "armchair": "кресло",
+            "frozen": "застывший, оцепеневший",
+            "nervously": "нервно",
+            "mumbled": "пробормотал",
+            "sharply": "резко",
+            "sipped": "отпила (глотнула)",
+            "pursed": "сжатые (губы)",
+            "lips": "губы",
+            "dared": "осмелился",
+            "casually": "непринуждённо, как бы между прочим",
+            "stiffly": "чопорно, натянуто",
+            "crept": "прокрался",
+            "peered": "выглянул, всмотрелся",
+            "awake": "бодрствуя, не спя",
+            "yawned": "зевнул",
+            "statue": "статуя",
+            "unblinkingly": "не моргая",
+            "quiver": "дрогнуть, вздрогнуть",
+            "slammed": "хлопнула",
+            "midnight": "полночь",
+            "appeared": "появился",
+            "silently": "бесшумно",
+            "popped": "выскочил, появился внезапно",
+            "twitched": "дёрнулся",
+            "narrowed": "сузились",
+            "silver": "серебряный",
+            "beard": "борода",
+            "tucked": "заправлять",
+            "tuck": "заправлять",
+            "robes": "мантия, одеяние",
+            "purple": "пурпурный, фиолетовый",
+            "buckled": "с пряжками",
+            "boots": "сапоги",
+            "sparkling": "сверкающие",
+            "spectacles": "очки",
+            "crooked": "кривой",
+            "broken": "сломанный",
+            "rummaging": "роясь, шаря",
+            "amuse": "забавлять",
+            "chuckled": "хихикнул, усмехнулся",
+            "muttered": "пробормотал",
+            "lighter": "зажигалка",
+            "flicked": "щёлкнул",
+            "lamp": "фонарь",
+            "lamps": "фонари",
+            "clicked": "щёлкнул",
+            "put-outer": "Деллюминатор (Гаситель)",
+            "pinpricks": "крошечные точки (уколы булавкой)",
+            "pavement": "тротуар",
+            "severe": "суровый, строгий",
+            "glasses": "очки",
+            "ruffled": "взъерошенный, раздражённый",
+            "stiff": "окоченевший, жёсткий",
+            "feasts": "пиры, празднества",
+            "feast": "пир",
+            "impatiently": "нетерпеливо",
+            "flocks": "стаи",
+            "precious": "драгоценно, крайне",
+            "irritably": "раздражённо",
+            "careless": "беспечный, неосторожный",
+            "rumours": "слухи",
+            "rumour": "слух",
+            "sherbet": "шербет, лимонная долька",
+            "lemon": "лимон",
+            "lemons": "лимоны",
+            "sensible": "разумный",
+            "persuade": "убедить",
+            "flinched": "вздрогнула",
+            "confusing": "запутанно",
+            "frightened": "напуганный",
+            "flatter": "льстите",
+            "noble": "благородный",
+            "blushed": "покраснел",
+            "blush": "покраснеть",
+            "earmuffs": "наушники (меховые)",
+            "anxious": "взволнованный, стремящийся",
+            "piercing": "пронзительный",
+            "bowed": "склонил",
+            "gasped": "ахнула",
+            "trembled": "дрожал",
+            "glumly": "мрачно",
+            "faltered": "запнулась, пролепетала",
+            "astounding": "поразительно",
+            "survive": "выжить",
+            "lace": "кружевной",
+            "handkerchief": "носовой платок",
+            "dabbed": "промокнула",
+            "golden": "золотой",
+            "watch": "часы (карманные)",
+            "twelve": "двенадцать",
+            "hands": "стрелки (или руки)",
+            "planets": "планеты",
+            "aunt": "тётя",
+            "uncle": "дядя",
+            "legend": "легенда",
+            "famous": "знаменитый",
+            "wise": "мудрый",
+            "trust": "доверять",
+            "grudgingly": "неохотно",
+            "rumbling": "гудящий, грохочущий",
+            "roar": "рёв",
+            "huge": "огромный",
+            "motorbike": "мотоцикл",
+            "astride": "верхом",
+            "tangles": "спутанные пряди",
+            "bushy": "густой, лохматый",
+            "dustbin": "мусорный бак",
+            "lids": "крышки",
+            "dolphins": "дельфины",
+            "bundle": "свёрток",
+            "blankets": "одеяла",
+            "giant": "великан",
+            "borrowed": "одолжил",
+            "lent": "одолжил (дал взаймы)",
+            "destroyed": "разрушен",
+            "tuft": "пучок, клок",
+            "forehead": "лоб",
+            "bolt": "удар (молнии)",
+            "lightning": "молния",
+            "scar": "шрам",
+            "underground": "метро (Лондона)",
+            "shaggy": "косматый",
+            "scratchy": "колючий",
+            "whiskery": "бородатый, усатый",
+            "howl": "вой",
+            "wounded": "раненый",
+            "hissed": "прошипела",
+            "sobbed": "всхлипнул",
+            "spotted": "в горошек",
+            "gingerly": "осторожно",
+            "doorstep": "порог",
+            "muffled": "приглушённый",
+            "streaming": "льющиеся (слёзы)",
+            "sleeve": "рукав",
+            "slinking": "крадущийся",
+            "swish": "взмах, шелест",
+            "breeze": "ветерок",
+            "hedges": "живые изгороди",
+            "inky": "чернильный",
+            "astonishing": "удивительный",
+            "prodded": "тыкали",
+            "pinched": "щипали",
+            "hushed": "приглушённые"
+        };
+
+        /* =========================================================
+           2. ТЕКСТ ПЕРВОЙ ГЛАВЫ (разбит на 5 сцен по PDF)
+        ========================================================= */
+        const SCENES = [
+            {
+                badge: "Сцена I",
+                title: "Дурсли и странный вторник",
+                pages: "стр. 1–2",
+                paragraphs: [
+                    "Mr and Mrs Dursley, of number four, Privet Drive, were proud to say that they were perfectly normal, thank you very much. They were the last people you'd expect to be involved in anything strange or mysterious, because they just didn't hold with such nonsense.",
+                    "Mr Dursley was the director of a firm called Grunnings, which made drills. He was a big, beefy man with hardly any neck, although he did have a very large moustache. Mrs Dursley was thin and blonde and had nearly twice the usual amount of neck, which came in very useful as she spent so much of her time craning over garden fences, spying on the neighbours. The Dursleys had a small son called Dudley and in their opinion there was no finer boy anywhere.",
+                    "The Dursleys had everything they wanted, but they also had a secret, and their greatest fear was that somebody would discover it. They didn't think they could bear it if anyone found out about the Potters. Mrs Potter was Mrs Dursley's sister, but they hadn't met for several years; in fact, Mrs Dursley pretended she didn't have a sister, because her sister and her good-for-nothing husband were as unDursleyish as it was possible to be.",
+                    "When Mr and Mrs Dursley woke up on the dull, grey Tuesday our story starts, there was nothing about the cloudy sky outside to suggest that strange and mysterious things would soon be happening all over the country. Mr Dursley hummed as he picked out his most boring tie for work and Mrs Dursley gossiped away happily as she wrestled a screaming Dudley into his high chair. None of them noticed a large tawny owl flutter past the window.",
+                    "At half past eight, Mr Dursley picked up his briefcase, pecked Mrs Dursley on the cheek and tried to kiss Dudley goodbye but missed, because Dudley was now having a tantrum and throwing his cereal at the walls. 'Little tyke,' chortled Mr Dursley as he left the house."
+                ]
+            },
+            {
+                badge: "Сцена II",
+                title: "Люди в мантиях и совы",
+                pages: "стр. 2–5",
+                paragraphs: [
+                    "It was on the corner of the street that he noticed the first sign of something peculiar — a cat reading a map. For a second, Mr Dursley didn't realise what he had seen, then he jerked his head around to look again. There was a tabby cat standing on the corner of Privet Drive, but there wasn't a map in sight. Mr Dursley blinked and stared at the cat. It stared back.",
+                    "But on the edge of town, drills were driven out of his mind by something else. As he sat in the usual morning traffic jam, he couldn't help noticing that there seemed to be a lot of strangely dressed people about. People in cloaks. Mr Dursley drummed his fingers on the steering wheel and his eyes fell on a huddle of these weirdos standing quite close by. They were whispering excitedly together. That man had to be older than he was, and wearing an emerald-green cloak!",
+                    "He didn't see the owls swooping past in broad daylight, though people down in the street did; they pointed and gazed open-mouthed as owl after owl sped overhead. Mr Dursley, however, had a perfectly normal, owl-free morning. He yelled at five different people. At lunchtime he walked across the road to buy himself a bun from the baker's opposite.",
+                    "It was on his way back past them, clutching a large doughnut in a bag, that he caught a few words of what they were saying: 'The Potters, that's right, that's what I heard... yes, their son, Harry...' Mr Dursley stopped dead. Fear flooded him. He dashed back across the road, snapped at his secretary not to disturb him, seized his telephone and had almost finished dialling his home number when he changed his mind.",
+                    "When he left the building at five o'clock, he walked straight into a tiny old man wearing a violet cloak. 'Don't be sorry, my dear sir, for nothing could upset me today! Rejoice, for You-Know-Who has gone at last! Even Muggles like yourself should be celebrating, this happy, happy day!' And the old man hugged Mr Dursley around the middle and walked off. Mr Dursley stood rooted to the spot. He was rattled."
+                ]
+            },
+            {
+                badge: "Сцена III",
+                title: "Разговор за ужином и новости",
+                pages: "стр. 6–8",
+                paragraphs: [
+                    "As he pulled into the driveway of number four, the first thing he saw was the tabby cat he'd spotted that morning. It was now sitting on his garden wall. 'Shoo!' said Mr Dursley loudly. The cat didn't move. It just gave him a stern look. Was this normal cat behaviour, Mr Dursley wondered.",
+                    "When Dudley had been put to bed, he went into the living-room in time to catch the last report on the evening news: 'And finally, bird-watchers everywhere have reported that the nation's owls have been behaving very unusually today. There have been hundreds of sightings of these birds flying in every direction since sunrise.'",
+                    "'Well, Ted,' said the weatherman, 'viewers as far apart as Kent, Yorkshire and Dundee have been phoning in to tell me that instead of the rain I promised yesterday, they've had a downpour of shooting stars!'",
+                    "Mr Dursley sat frozen in his armchair. Shooting stars all over Britain? Owls flying by daylight? Mysterious people in cloaks? And a whisper about the Potters. Mrs Dursley came into the living-room carrying two cups of tea. 'Er — Petunia, dear — you haven't heard from your sister lately, have you?'",
+                    "'No,' she said sharply. 'Why?' 'Funny stuff on the news,' Mr Dursley mumbled. 'Owls, shooting stars...' 'Their son — he'd be about Dudley's age now, wouldn't he?' 'I suppose so,' said Mrs Dursley stiffly. 'What's his name again? Howard, isn't it?' 'Harry. Nasty, common name, if you ask me.'",
+                    "While Mrs Dursley was in the bathroom, Mr Dursley crept to the bedroom window and peered down into the front garden. The cat was still there. He yawned and turned over. It couldn't affect them... How very wrong he was."
+                ]
+            },
+            {
+                badge: "Сцена IV",
+                title: "Альбус Дамблдор и профессор Макгонагалл",
+                pages: "стр. 9–14",
+                paragraphs: [
+                    "It was nearly midnight before the cat moved at all. A man appeared on the corner the cat had been watching, appeared so suddenly and silently you'd have thought he'd just popped out of the ground. He was tall, thin and very old, judging by the silver of his hair and beard, which were both long enough to tuck into his belt. He was wearing long robes, a purple cloak and high-heeled, buckled boots. His blue eyes were sparkling behind half-moon spectacles and his nose was very long and crooked. This man's name was Albus Dumbledore.",
+                    "He found a silver cigarette lighter in his inside pocket. Twelve times he clicked the Put-Outer, until the only lights left in the whole street were two tiny pinpricks in the distance, which were the eyes of the cat watching him. Dumbledore sat down on the wall next to the cat. 'Fancy seeing you here, Professor McGonagall.'",
+                    "Instead of the tabby, he was smiling at a rather severe-looking woman wearing square glasses exactly the shape of the markings the cat had had around its eyes. Her black hair was drawn into a tight bun. She looked distinctly ruffled. 'My dear Professor, I've never seen a cat sit so stiffly.' 'You'd be stiff if you'd been sitting on a brick wall all day,' said Professor McGonagall.",
+                    "'Would you care for a sherbet lemon?' asked Dumbledore. 'No, thank you,' said Professor McGonagall coldly. 'All this You-Know-Who nonsense — for eleven years I have been trying to persuade people to call him by his proper name: Voldemort.' Professor McGonagall flinched.",
+                    "'What they're saying,' she pressed on, 'is that last night Voldemort turned up in Godric's Hollow. The rumour is that Lily and James Potter are dead. And they're saying he tried to kill the Potters' son, Harry. But he couldn't kill that little boy. Voldemort's power somehow broke — and that's why he's gone.'",
+                    "Professor McGonagall pulled out a lace handkerchief and dabbed at her eyes. Dumbledore took a golden watch from his pocket. It had twelve hands but no numbers; instead, little planets were moving around the edge. 'Hagrid's late. I've come to bring Harry to his aunt and uncle. He'll be famous — a legend — every child in our world will know his name!'"
+                ]
+            },
+            {
+                badge: "Сцена V",
+                title: "Хагрид и маленький Гарри",
+                pages: "стр. 15–18",
+                paragraphs: [
+                    "A low rumbling sound had broken the silence around them. It swelled to a roar — and a huge motorbike fell out of the air and landed on the road in front of them. Sitting astride it was a man almost twice as tall as a normal man. Long tangles of bushy black hair and beard hid most of his face, he had hands the size of dustbin lids and his feet in their leather boots were like baby dolphins. In his vast, muscular arms he was holding a bundle of blankets.",
+                    "'Hagrid,' said Dumbledore, sounding relieved. 'Where did you get that motorbike?' 'Borrowed it, Professor Dumbledore, sir,' said the giant. 'Young Sirius Black lent it me. I've got him, sir. He fell asleep as we was flyin' over Bristol.'",
+                    "Inside the bundle of blankets was a baby boy, fast asleep. Under a tuft of jet-black hair over his forehead they could see a curiously shaped cut, like a bolt of lightning. 'Yes,' said Dumbledore. 'He'll have that scar for ever.'",
+                    "Hagrid bent his great, shaggy head over Harry and gave him a very scratchy, whiskery kiss. Then Hagrid let out a howl like a wounded dog. 'Shhh!' hissed Professor McGonagall. 'You'll wake the Muggles!' 'S-s-sorry,' sobbed Hagrid, taking out a large spotted handkerchief.",
+                    "Dumbledore laid Harry gently on the doorstep, tucked a letter inside his blankets and turned to the other two. 'Good luck, Harry,' he murmured. With a swish of his cloak he was gone. A breeze ruffled the neat hedges of Privet Drive, which lay silent and tidy under the inky sky. Harry Potter rolled over inside his blankets, not knowing he would spend the next few weeks being prodded and pinched by his cousin Dudley. He couldn't know that people meeting in secret all over the country were holding up their glasses and saying in hushed voices: 'To Harry Potter — the boy who lived!'"
+                ]
+            }
+        ];
+
+        /* =========================================================
+           3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        ========================================================= */
+        let currentScene = 0;
+        let housePoints = parseInt(localStorage.getItem('hp_points') || '0');
+        let savedVocab = JSON.parse(localStorage.getItem('hp_vocab') || '[]');
+        let currentTooltipWord = '';
+        let currentTooltipTrans = '';
+        let isNightTheme = true;
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            updatePointsUI();
+            updateVocabBadge();
+            initSceneSelect();
+            renderScene(0);
+            initTasks();
+            initQuiz();
+        });
+
+        /* Мерцающие звёздочки */
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            const count = 55;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2.5 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 4 + 2}s`);
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(star);
+            }
+        }
+
+        /* Переключение темы */
+        function toggleTheme() {
+            isNightTheme = !isNightTheme;
+            document.body.classList.toggle('theme-night', isNightTheme);
+            document.body.classList.toggle('theme-parchment', !isNightTheme);
+            document.getElementById('theme-icon').textContent = isNightTheme ? '☀️' : '🌙';
+            const header = document.getElementById('main-header');
+            header.className = isNightTheme
+                ? 'sticky top-0 z-40 backdrop-blur-md bg-[#120b18]/85 border-b border-hogwarts-gold/30 shadow-lg transition-colors duration-300'
+                : 'sticky top-0 z-40 backdrop-blur-md bg-[#3c0f16]/95 border-b border-hogwarts-gold/50 shadow-lg transition-colors duration-300';
+        }
+
+        /* Начисление очков факультета */
+        function addPoints(amount, eventOrEl) {
+            housePoints += amount;
+            localStorage.setItem('hp_points', housePoints);
+            updatePointsUI();
+
+            // Всплывающий эффект +N очков
+            const el = document.createElement('div');
+            el.className = 'float-points';
+            el.textContent = `+${amount} очков!`;
+            el.style.left = '50%';
+            el.style.top = '18%';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1400);
+        }
+
+        function updatePointsUI() {
+            document.getElementById('house-points').textContent = housePoints;
+        }
+
+        /* Переключение вкладок */
+        function switchTab(tabId) {
+            ['book', 'tasks', 'quiz'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                if (active) {
+                    btn.classList.add('bg-hogwarts-gold', 'text-[#1b1109]', 'shadow');
+                    btn.classList.remove('text-amber-100', 'hover:bg-white/10');
+                } else {
+                    btn.classList.remove('bg-hogwarts-gold', 'text-[#1b1109]', 'shadow');
+                    btn.classList.add('text-amber-100', 'hover:bg-white/10');
+                }
+            });
+            closeTooltip();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           4. ЛОГИКА КНИГИ И ПЕРЕВОДА ПО КЛИКУ
+        ========================================================= */
+        function initSceneSelect() {
+            const select = document.getElementById('scene-select');
+            select.innerHTML = SCENES.map((s, idx) =>
+                `<option value="${idx}" class="bg-[#1b1224] text-amber-100">${s.badge}: ${s.title}</option>`
+            ).join('');
+
+            const dots = document.getElementById('scene-dots');
+            dots.innerHTML = SCENES.map((_, idx) =>
+                `<button onclick="goToScene(${idx})" class="scene-dot w-2.5 h-2.5 rounded-full transition-all bg-hogwarts-gold/30 hover:bg-hogwarts-gold/70"></button>`
+            ).join('');
+        }
+
+        function renderScene(index) {
+            currentScene = index;
+            const scene = SCENES[index];
+
+            document.getElementById('scene-badge').textContent = scene.badge;
+            document.getElementById('scene-title').textContent = scene.title;
+            document.getElementById('scene-pages').textContent = scene.pages;
+            document.getElementById('scene-select').value = index;
+
+            const pct = Math.round(((index + 1) / SCENES.length) * 100);
+            document.getElementById('scene-progress-label').textContent = `Сцена ${index + 1} из ${SCENES.length}`;
+            document.getElementById('scene-progress-percent').textContent = `${pct}%`;
+            document.getElementById('scene-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('prev-scene-btn').disabled = index === 0;
+            document.getElementById('next-scene-btn').disabled = index === SCENES.length - 1;
+            document.getElementById('next-scene-btn').innerHTML = index === SCENES.length - 1
+                ? '<span>Конец главы</span>'
+                : '<span>Вперёд</span> <span>→</span>';
+
+            document.querySelectorAll('.scene-dot').forEach((d, i) => {
+                d.classList.toggle('bg-hogwarts-gold', i === index);
+                d.classList.toggle('scale-125', i === index);
+                d.classList.toggle('bg-hogwarts-gold/30', i !== index);
+            });
+
+            // Разбиваем текст на кликабельные слова
+            const container = document.getElementById('book-text');
+            container.innerHTML = '';
+
+            scene.paragraphs.forEach((para, pIdx) => {
+                const pEl = document.createElement('p');
+                if (pIdx === 0) pEl.className = 'drop-cap';
+
+                // Разделение на слова с сохранением пунктуации
+                const tokens = para.split(/(\s+)/);
+                tokens.forEach(token => {
+                    if (/^\s+$/.test(token)) {
+                        pEl.appendChild(document.createTextNode(token));
+                        return;
+                    }
+                    const match = token.match(/^([^a-zA-Z'-]*)([a-zA-Z'-]+)([^a-zA-Z'-]*)$/);
+                    if (match) {
+                        const [, pre, word, post] = match;
+                        if (pre) pEl.appendChild(document.createTextNode(pre));
+
+                        const span = document.createElement('span');
+                        span.className = 'word-token';
+                        span.textContent = word;
+                        const clean = word.toLowerCase();
+                        if (DICTIONARY[clean]) {
+                            span.classList.add('known-word');
+                        }
+                        span.onclick = (e) => {
+                            e.stopPropagation();
+                            handleWordClick(word, span, e);
+                        };
+                        pEl.appendChild(span);
+
+                        if (post) pEl.appendChild(document.createTextNode(post));
+                    } else {
+                        pEl.appendChild(document.createTextNode(token));
+                    }
+                });
+                container.appendChild(pEl);
+            });
+            closeTooltip();
+        }
+
+        function goToScene(idx) {
+            renderScene(idx);
+            window.scrollTo({ top: 100, behavior: 'smooth' });
+        }
+        function nextScene() { if (currentScene < SCENES.length - 1) goToScene(currentScene + 1); }
+        function prevScene() { if (currentScene > 0) goToScene(currentScene - 1); }
+
+        async function handleWordClick(word, el, event) {
+            document.querySelectorAll('.word-token.active-word').forEach(w => w.classList.remove('active-word'));
+            el.classList.add('active-word');
+
+            const tooltip = document.getElementById('word-tooltip');
+            const clean = word.toLowerCase().replace(/^['-]+|['-]+$/g, '');
+            currentTooltipWord = word;
+
+            document.getElementById('tt-word').textContent = word;
+            document.getElementById('tt-translation').textContent = 'Ищу перевод...';
+            document.getElementById('tt-source').textContent = 'Магический словарь';
+
+            // Позиционирование тултипа
+            tooltip.classList.remove('hidden');
+            const rect = el.getBoundingClientRect();
+            const ttWidth = Math.min(340, window.innerWidth * 0.92);
+            let left = rect.left + rect.width / 2 - ttWidth / 2;
+            left = Math.max(12, Math.min(left, window.innerWidth - ttWidth - 12));
+            let top = rect.bottom + 10;
+            if (top + 190 > window.innerHeight) {
+                top = Math.max(12, rect.top - 175);
+            }
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+
+            // 1. Поиск во встроенном словаре
+            if (DICTIONARY[clean]) {
+                currentTooltipTrans = DICTIONARY[clean];
+                document.getElementById('tt-translation').textContent = currentTooltipTrans;
+                document.getElementById('tt-source').textContent = 'Словарь главы';
+                updateSaveBtnState(clean);
+                return;
+            }
+
+            // 2. Резервный поиск через MyMemory API
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ru`);
+                const data = await res.json();
+                const translated = data?.responseData?.translatedText;
+                if (translated && translated.toLowerCase() !== clean) {
+                    currentTooltipTrans = translated;
+                    document.getElementById('tt-translation').textContent = translated;
+                    document.getElementById('tt-source').textContent = 'Онлайн-перевод';
+                } else {
+                    currentTooltipTrans = 'Перевод не найден';
+                    document.getElementById('tt-translation').textContent = 'Попробуйте другое слово';
+                }
+            } catch {
+                currentTooltipTrans = 'Не удалось загрузить перевод';
+                document.getElementById('tt-translation').textContent = 'Нет соединения с онлайн-словарём';
+            }
+            updateSaveBtnState(clean);
+        }
+
+        function updateSaveBtnState(cleanWord) {
+            const exists = savedVocab.some(w => w.word.toLowerCase() === cleanWord.toLowerCase());
+            const btn = document.getElementById('tt-save-btn');
+            if (exists) {
+                btn.innerHTML = '<span>✓</span> <span>Сохранено</span>';
+                btn.classList.add('opacity-75');
+            } else {
+                btn.innerHTML = '<span>⭐</span> <span>В словарь</span>';
+                btn.classList.remove('opacity-75');
+            }
+        }
+
+        function closeTooltip() {
+            document.getElementById('word-tooltip').classList.add('hidden');
+            document.querySelectorAll('.word-token.active-word').forEach(w => w.classList.remove('active-word'));
+        }
+
+        // Закрытие тултипа по клику вне его
+        document.addEventListener('click', (e) => {
+            const tooltip = document.getElementById('word-tooltip');
+            if (!tooltip.classList.contains('hidden') && !tooltip.contains(e.target) && !e.target.classList.contains('word-token')) {
+                closeTooltip();
+            }
+        });
+
+        /* Озвучивание через Web Speech API */
+        function speakCurrentWord() {
+            if (!currentTooltipWord || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(currentTooltipWord);
+            utter.lang = 'en-GB';
+            utter.rate = 0.9;
+            window.speechSynthesis.speak(utter);
+        }
+
+        /* Сохранение в личный словарь */
+        function saveCurrentWord() {
+            const clean = currentTooltipWord.toLowerCase();
+            if (!clean || savedVocab.some(w => w.word.toLowerCase() === clean)) return;
+            savedVocab.unshift({
+                word: currentTooltipWord,
+                translation: currentTooltipTrans
+            });
+            localStorage.setItem('hp_vocab', JSON.stringify(savedVocab));
+            updateVocabBadge();
+            updateSaveBtnState(clean);
+            addPoints(5);
+        }
+
+        function updateVocabBadge() {
+            document.getElementById('vocab-count-badge').textContent = savedVocab.length;
+        }
+
+        function openVocabModal() {
+            renderVocabList();
+            const modal = document.getElementById('vocab-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVocabModal() {
+            const modal = document.getElementById('vocab-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderVocabList() {
+            const list = document.getElementById('vocab-list');
+            document.getElementById('vocab-total-label').textContent = `Всего слов: ${savedVocab.length}`;
+            if (savedVocab.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 opacity-65 text-sm">Ваш словарь пока пуст.<br>Нажимайте на слова в книге и добавляйте их сюда!</div>`;
+                return;
+            }
+            list.innerHTML = savedVocab.map((item, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-hogwarts-gold/25">
+                    <div>
+                        <span class="font-title font-bold text-hogwarts-goldLight">${item.word}</span>
+                        <span class="mx-2 opacity-40">—</span>
+                        <span class="text-sm">${item.translation}</span>
+                    </div>
+                    <button onclick="removeVocabWord(${idx})" class="text-xs text-red-300 hover:text-red-200 px-2 py-1 rounded hover:bg-red-500/20">Удалить</button>
+                </div>
+            `).join('');
+        }
+
+        function removeVocabWord(idx) {
+            savedVocab.splice(idx, 1);
+            localStorage.setItem('hp_vocab', JSON.stringify(savedVocab));
+            updateVocabBadge();
+            renderVocabList();
+        }
+
+        /* =========================================================
+           5. ЗАДАНИЯ ПО ГЛАВЕ
+        ========================================================= */
+        const MATCH_PAIRS = [
+            { en: "owl", ru: "сова" },
+            { en: "cloak", ru: "мантия / плащ" },
+            { en: "scar", ru: "шрам" },
+            { en: "moustache", ru: "усы" },
+            { en: "shooting stars", ru: "падающие звёзды" },
+            { en: "handkerchief", ru: "носовой платок" }
+        ];
+        let selectedEn = null;
+        let matchedCount = 0;
+
+        const TF_QUESTIONS = [
+            { text: "Мистер Дурсль руководил фирмой по производству волшебных палочек.", answer: false, info: "Нет, фирма Grunnings производила дрели (drills)." },
+            { text: "Профессор Макгонагалл весь день сидела на стене у дома Дурслей в образе кошки.", answer: true, info: "Верно! Полосатая кошка с отметинами вокруг глаз оказалась профессором Макгонагалл." },
+            { text: "Дамблдор гасил уличные фонари с помощью серебряной зажигалки Put-Outer.", answer: true, info: "Да, он щёлкнул ею 12 раз." },
+            { text: "Хагрид привёз Гарри Поттера на летающем автомобиле.", answer: false, info: "Нет, Хагрид прилетел на огромном мотоцикле, который одолжил у Сириуса Блэка." },
+            { text: "У Гарри на лбу был шрам в форме полумесяца.", answer: false, info: "Нет, шрам был в форме молнии (bolt of lightning)." },
+            { text: "Дамблдор угощал профессора Макгонагалл лимонными дольками (sherbet lemon).", answer: true, info: "Верно, это его любимые маггловские сладости." }
+        ];
+        let tfAnswered = 0;
+
+        const FILL_DATA = [
+            { before: "Mr Dursley was the director of a firm called Grunnings, which made ", options: ["drills", "wands", "brooms"], answer: "drills", after: "." },
+            { before: "The Dursleys lived at number four, ", options: ["Privet Drive", "Diagon Alley", "Godric's Hollow"], answer: "Privet Drive", after: "." },
+            { before: "Twelve times Dumbledore clicked the ", options: ["Put-Outer", "watch", "lighter"], answer: "Put-Outer", after: ", putting out the street lamps." },
+            { before: "Hagrid borrowed the flying motorbike from young ", options: ["Sirius Black", "James Potter", "Dedalus Diggle"], answer: "Sirius Black", after: "." },
+            { before: "Under Harry's hair they could see a cut shaped like a bolt of ", options: ["lightning", "fire", "silver"], answer: "lightning", after: "." }
+        ];
+
+        const ORDER_CORRECT = [
+            "Мистер Дурсль замечает на углу полосатую кошку и людей в мантиях.",
+            "Старик в фиолетовом плаще обнимает мистера Дурсля на улице.",
+            "В вечерних новостях рассказывают о совах и падающих звёздах.",
+            "На Тисовую улицу прибывает Дамблдор и гасит уличные фонари.",
+            "Хагрид прилетает на мотоцикле и привозит маленького Гарри."
+        ];
+        let currentOrder = [];
+
+        function initTasks() {
+            resetMatching();
+            renderTF();
+            renderFillBlanks();
+            initOrderEvents();
+        }
+
+        /* Задание 1: Matching */
+        function resetMatching() {
+            selectedEn = null;
+            matchedCount = 0;
+            document.getElementById('matching-status').textContent = `0 / ${MATCH_PAIRS.length} пар`;
+
+            const enCol = document.getElementById('matching-en');
+            const ruCol = document.getElementById('matching-ru');
+            const shuffledRu = [...MATCH_PAIRS].sort(() => Math.random() - 0.5);
+
+            enCol.innerHTML = MATCH_PAIRS.map(p => `
+                <button onclick="selectMatchEn(this, '${p.en}')" class="match-en w-full text-left px-4 py-2.5 rounded-xl bg-black/20 border border-hogwarts-gold/30 hover:border-hogwarts-gold font-book font-semibold transition">
+                    ${p.en}
+                </button>
+            `).join('');
+
+            ruCol.innerHTML = shuffledRu.map(p => `
+                <button onclick="selectMatchRu(this, '${p.en}')" class="match-ru w-full text-left px-4 py-2.5 rounded-xl bg-black/20 border border-hogwarts-gold/30 hover:border-hogwarts-gold text-sm transition">
+                    ${p.ru}
+                </button>
+            `).join('');
+        }
+
+        function selectMatchEn(btn, key) {
+            if (btn.disabled) return;
+            document.querySelectorAll('.match-en').forEach(b => b.classList.remove('ring-2', 'ring-hogwarts-gold', 'bg-hogwarts-gold/25'));
+            btn.classList.add('ring-2', 'ring-hogwarts-gold', 'bg-hogwarts-gold/25');
+            selectedEn = { btn, key };
+        }
+
+        function selectMatchRu(btn, key) {
+            if (btn.disabled || !selectedEn) return;
+            if (selectedEn.key === key) {
+                // Верная пара
+                btn.disabled = true;
+                selectedEn.btn.disabled = true;
+                btn.className = "match-ru w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/40 border border-emerald-400 text-emerald-100 text-sm font-semibold";
+                selectedEn.btn.className = "match-en w-full text-left px-4 py-2.5 rounded-xl bg-emerald-700/40 border border-emerald-400 text-emerald-100 font-book font-semibold";
+                matchedCount++;
+                document.getElementById('matching-status').textContent = `${matchedCount} / ${MATCH_PAIRS.length} пар`;
+                addPoints(5);
+                selectedEn = null;
+            } else {
+                btn.classList.add('bg-red-600/40', 'border-red-400');
+                setTimeout(() => btn.classList.remove('bg-red-600/40', 'border-red-400'), 500);
+            }
+        }
+
+        /* Задание 2: True / False */
+        function renderTF() {
+            tfAnswered = 0;
+            const c = document.getElementById('tf-container');
+            c.innerHTML = TF_QUESTIONS.map((q, i) => `
+                <div class="p-4 rounded-xl bg-black/15 border border-hogwarts-gold/25" id="tf-card-${i}">
+                    <p class="text-sm sm:text-base font-medium mb-3">${i + 1}. ${q.text}</p>
+                    <div class="flex gap-2.5">
+                        <button onclick="answerTF(${i}, true)" class="tf-btn-${i} px-4 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600/30 border border-hogwarts-gold/30 text-xs font-semibold transition">Правда (True)</button>
+                        <button onclick="answerTF(${i}, false)" class="tf-btn-${i} px-4 py-1.5 rounded-lg bg-white/10 hover:bg-red-600/30 border border-hogwarts-gold/30 text-xs font-semibold transition">Ложь (False)</button>
+                    </div>
+                    <p class="hidden text-xs mt-2.5 opacity-90" id="tf-info-${i}"></p>
+                </div>
+            `).join('');
+        }
+
+        function answerTF(idx, val) {
+            const q = TF_QUESTIONS[idx];
+            const buttons = document.querySelectorAll(`.tf-btn-${idx}`);
+            if (buttons[0].disabled) return;
+            buttons.forEach(b => b.disabled = true);
+
+            const info = document.getElementById(`tf-info-${idx}`);
+            const card = document.getElementById(`tf-card-${idx}`);
+            info.classList.remove('hidden');
+
+            if (val === q.answer) {
+                card.classList.add('border-emerald-400', 'bg-emerald-900/20');
+                info.innerHTML = `✅ <strong>Правильно!</strong> ${q.info}`;
+                addPoints(5);
+            } else {
+                card.classList.add('border-red-400', 'bg-red-900/20');
+                info.innerHTML = `❌ <strong>Неверно.</strong> ${q.info}`;
+            }
+            tfAnswered++;
+            document.getElementById('tf-status').textContent = `${tfAnswered} / ${TF_QUESTIONS.length} ответов`;
+        }
+
+        /* Задание 3: Fill in the blanks */
+        function renderFillBlanks() {
+            const c = document.getElementById('fill-container');
+            c.innerHTML = FILL_DATA.map((item, i) => `
+                <div class="p-3 rounded-xl bg-black/15 border border-hogwarts-gold/20 flex flex-wrap items-center gap-1.5">
+                    <span>${i + 1}. ${item.before}</span>
+                    <select id="fill-select-${i}" class="px-2.5 py-1 rounded-lg bg-[#1d1527] border border-hogwarts-gold/50 text-hogwarts-goldLight text-sm font-ui focus:outline-none">
+                        <option value="">-- выберите --</option>
+                        ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>
+                    <span>${item.after}</span>
+                    <span id="fill-mark-${i}" class="ml-1 text-sm"></span>
+                </div>
+            `).join('');
+        }
+
+        function checkFillBlanks() {
+            let correct = 0;
+            FILL_DATA.forEach((item, i) => {
+                const sel = document.getElementById(`fill-select-${i}`);
+                const mark = document.getElementById(`fill-mark-${i}`);
+                if (sel.value === item.answer) {
+                    correct++;
+                    sel.classList.add('border-emerald-400');
+                    mark.textContent = '✅';
+                } else {
+                    sel.classList.add('border-red-400');
+                    mark.textContent = '❌';
+                }
+            });
+            document.getElementById('fill-status').textContent = `Верно: ${correct} / ${FILL_DATA.length}`;
+            if (correct > 0) addPoints(correct * 5);
+        }
+
+        function resetFillBlanks() {
+            renderFillBlanks();
+            document.getElementById('fill-status').textContent = 'Не проверено';
+        }
+
+        /* Задание 4: Хронология */
+        function initOrderEvents() {
+            currentOrder = [
+                ORDER_CORRECT[2],
+                ORDER_CORRECT[0],
+                ORDER_CORRECT[4],
+                ORDER_CORRECT[1],
+                ORDER_CORRECT[3]
+            ];
+            renderOrderEvents();
+        }
+
+        function renderOrderEvents() {
+            const c = document.getElementById('order-container');
+            c.innerHTML = currentOrder.map((text, idx) => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/20 border border-hogwarts-gold/30">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-hogwarts-gold/25 border border-hogwarts-gold/50 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="text-sm">${text}</span>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                        <button onclick="moveOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white/10 hover:bg-hogwarts-gold/30 disabled:opacity-30 text-xs">↑</button>
+                        <button onclick="moveOrder(${idx}, 1)" ${idx === currentOrder.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-white/10 hover:bg-hogwarts-gold/30 disabled:opacity-30 text-xs">↓</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function moveOrder(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= currentOrder.length) return;
+            [currentOrder[idx], currentOrder[target]] = [currentOrder[target], currentOrder[idx]];
+            renderOrderEvents();
+        }
+
+        function checkOrderEvents() {
+            let correct = 0;
+            currentOrder.forEach((t, i) => { if (t === ORDER_CORRECT[i]) correct++; });
+            const status = document.getElementById('order-status');
+            if (correct === ORDER_CORRECT.length) {
+                status.textContent = 'Идеально! 5 / 5 ✅';
+                addPoints(20);
+            } else {
+                status.textContent = `На своём месте: ${correct} / 5`;
+            }
+        }
+
+        /* =========================================================
+           6. QUIZ ПО ГЛАВЕ (12 вопросов)
+        ========================================================= */
+        const QUIZ_QUESTIONS = [
+            {
+                q: "Где жили мистер и миссис Дурсль?",
+                options: ["Тисовая улица, дом 4 (Number four, Privet Drive)", "Годрикова Впадина", "Косой переулок, дом 7", "Лондон, площадь Гриммо"],
+                answer: 0,
+                explain: "Самая первая строка книги: «Mr and Mrs Dursley, of number four, Privet Drive...»"
+            },
+            {
+                q: "Какой фирмой руководил мистер Дурсль и что она производила?",
+                options: ["Олливандер, волшебные палочки", "Grunnings, дрели (drills)", "Grunnings, автомобили", "Флориш и Блоттс, книги"],
+                answer: 1,
+                explain: "Grunnings производила дрели (drills)."
+            },
+            {
+                q: "Какого цвета плащ был у крошечного старика, который обнял мистера Дурсля у офиса?",
+                options: ["Изумрудно-зелёный", "Фиолетовый (violet cloak)", "Чёрный", "Алый"],
+                answer: 1,
+                explain: "Старик был одет в фиолетовый плащ (violet cloak) и назвал мистера Дурсля магглом."
+            },
+            {
+                q: "Чем Дамблдор гасил уличные фонари на Тисовой улице?",
+                options: ["Волшебной палочкой", "Взмахом плаща", "Серебряной зажигалкой Put-Outer", "Щелчком пальцев"],
+                answer: 2,
+                explain: "Он достал из кармана Put-Outer, похожий на серебряную зажигалку, и щёлкнул 12 раз."
+            },
+            {
+                q: "Сколько стрелок было на золотых часах Дамблдора?",
+                options: ["Двенадцать стрелок, и вместо цифр — планеты", "Три обычные стрелки", "Семь стрелок", "Две стрелки с лунами"],
+                answer: 0,
+                explain: "У часов было 12 стрелок, а по краю двигались маленькие планеты."
+            },
+            {
+                q: "Кто одолжил Хагриду летающий мотоцикл?",
+                options: ["Альбус Дамблдор", "Джеймс Поттер", "Сириус Блэк (Sirius Black)", "Профессор Макгонагалл"],
+                answer: 2,
+                explain: "Хагрид сказал: «Young Sirius Black lent it me»."
+            },
+            {
+                q: "Какие любимые маггловские сладости Дамблдора?",
+                options: ["Шоколадные лягушки", "Лимонные дольки (sherbet lemons)", "Мятные леденцы", "Карамельки"],
+                answer: 1,
+                explain: "Он предложил профессору Макгонагалл sherbet lemon."
+            },
+            {
+                q: "В какой форме был шрам на лбу у маленького Гарри?",
+                options: ["Звезда", "Полумесяц", "Молния (bolt of lightning)", "Стрела"],
+                answer: 2,
+                explain: "«...a curiously shaped cut, like a bolt of lightning»."
+            },
+            {
+                q: "В каком городе, по словам синоптика, вместо дождя был «ливень» из падающих звёзд?",
+                options: ["Кент, Йоркшир и Данди", "Только в Лондоне", "В Манчестере", "В Эдинбурге"],
+                answer: 0,
+                explain: "Синоптик упомянул звонки из Kent, Yorkshire и Dundee."
+            },
+            {
+                q: "Как звали сына Дурслей?",
+                options: ["Гарри", "Дадли (Dudley)", "Говард", "Харольд"],
+                answer: 1,
+                explain: "Его звали Дадли Дурсль."
+            },
+            {
+                q: "О чём первым делом догадался Дамблдор, увидев кошку на стене?",
+                options: ["Что это бродячий кот", "Что это профессор Макгонагалл", "Что это питомец Дурслей", "Что это призрак"],
+                answer: 1,
+                explain: "Он сказал: «I've never seen a cat sit so stiffly»."
+            },
+            {
+                q: "Какое новое слово выучил Дадли в тот вторник?",
+                options: ["Мама", "Не буду! (Shan't!)", "Дрель", "Сова"],
+                answer: 1,
+                explain: "Миссис Дурсль за ужином с гордостью рассказала, что Дадли выучил слово «Shan't!»."
+            }
+        ];
+
+        let quizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function initQuiz() {
+            quizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = QUIZ_QUESTIONS[quizIdx];
+            document.getElementById('quiz-q-counter').textContent = `Вопрос ${quizIdx + 1} из ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-score-counter').textContent = `Счёт: ${quizScore} / ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((quizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const opts = document.getElementById('quiz-options');
+            opts.innerHTML = q.options.map((opt, i) => `
+                <button onclick="selectQuizOption(${i})" class="quiz-opt w-full text-left px-4 py-3 rounded-xl bg-black/20 border border-hogwarts-gold/30 hover:border-hogwarts-gold hover:bg-hogwarts-gold/10 text-sm sm:text-base transition flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-full border border-hogwarts-gold/50 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const q = QUIZ_QUESTIONS[quizIdx];
+            const buttons = document.querySelectorAll('.quiz-opt');
+            buttons.forEach(b => b.disabled = true);
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            if (idx === q.answer) {
+                quizScore++;
+                buttons[idx].classList.add('bg-emerald-700/40', 'border-emerald-400', 'text-emerald-100');
+                fb.className = "mt-5 p-4 rounded-xl text-sm leading-relaxed border border-emerald-400 bg-emerald-900/25";
+                fb.innerHTML = `✅ <strong>Верно! +10 очков!</strong> ${q.explain}`;
+                addPoints(10);
+            } else {
+                buttons[idx].classList.add('bg-red-700/40', 'border-red-400', 'text-red-100');
+                buttons[q.answer].classList.add('bg-emerald-700/30', 'border-emerald-400');
+                fb.className = "mt-5 p-4 rounded-xl text-sm leading-relaxed border border-red-400 bg-red-900/25";
+                fb.innerHTML = `❌ <strong>Не совсем.</strong> ${q.explain}`;
+            }
+
+            document.getElementById('quiz-score-counter').textContent = `Счёт: ${quizScore} / ${QUIZ_QUESTIONS.length}`;
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = quizIdx === QUIZ_QUESTIONS.length - 1 ? 'Показать результат →' : 'Следующий вопрос →';
+        }
+
+        function nextQuizQuestion() {
+            if (quizIdx < QUIZ_QUESTIONS.length - 1) {
+                quizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            document.getElementById('quiz-result-score').textContent = `Вы ответили правильно на ${quizScore} из ${QUIZ_QUESTIONS.length} вопросов!`;
+
+            let rank = "Волшебник-стажёр";
+            let desc = "Хорошее начало! Перечитайте первую главу, чтобы заметить все тайные детали.";
+            let icon = "🪄";
+
+            if (quizScore >= 11) {
+                rank = "Магистр Магии";
+                desc = "Потрясающе! Вы знаете первую главу лучше самого Альбуса Дамблдора!";
+                icon = "🏆";
+            } else if (quizScore >= 8) {
+                rank = "Ассистент Дамблдора";
+                desc = "Отличный результат! Профессор Макгонагалл гордится вами.";
+                icon = "⚡";
+            } else if (quizScore >= 5) {
+                rank = "Знаток Хогвартса";
+                desc = "Неплохо! Ещё немного практики, и вы станете настоящим мастером.";
+                icon = "📜";
+            }
+
+            document.getElementById('quiz-result-rank').textContent = rank;
+            document.getElementById('quiz-result-desc').textContent = desc;
+            document.getElementById('quiz-result-icon').textContent = icon;
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+    </script>
+</body>
+</html>
